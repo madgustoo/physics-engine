@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link href="/src/style.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Physics engine</title>
+</head>
+<body>
+<div id="app" class="container mx-auto">
+    <canvas id="canvas" tabindex="1" width="1280" height="720"
+            class="block mx-auto rounded-4xl my-4 bg-amber-100"></canvas>
+    <div class="mx-2 flex items-center justify-between w-full">
+        <div class="flex items-center gap-2">
+            Velocity: <span id="velocity" class="w-24 shrink-0"></span>
+        </div>
+        <div class="flex items-center gap-2">
+            Acceleration: <span id="acceleration" class="w-24 shrink-0"></span>
+        </div>
+    </div>
+</div>
+<script type="module" src="/src/ball-physics.ts"></script>
+</body>
+</html>
