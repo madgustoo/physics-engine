@@ -1,5 +1,5 @@
 /**
- * An immutable vector class. Re-assigning is important to preserve the vector change
+ * An immutable vector class. Re-assigning is important to preserve the vector changes.
  */
 export class Vector2 {
   public x: number;
@@ -28,15 +28,19 @@ export class Vector2 {
 
   normal() {
     // The normal vector is the perpendicular vector, it's the current vector rotated by 90 degrees: (-y, x)
-    return new Vector2(-this.y, this.x).normalize();
+    return new Vector2(-this.y, this.x).unit();
   }
 
-  normalize() {
+  unit() {
     // Calculate the unit vector (length == 1)
     if (this.length() === 0) {
       return new Vector2(0, 0);
     }
     return new Vector2(this.x / this.length(), this.y / this.length());
+  }
+
+  dot(other: Vector2): number {
+    return this.x * other.x + this.y * other.y;
   }
 
   draw(

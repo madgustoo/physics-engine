@@ -1,4 +1,5 @@
 import { Vector2 } from './vector2.ts';
+import { friction, acceleration } from './constants.ts';
 
 type Style = { color?: string; borderColor?: string; borderWidth?: number };
 
@@ -7,7 +8,6 @@ type Style = { color?: string; borderColor?: string; borderWidth?: number };
  */
 export class Ball {
   public radius: number;
-  public player: boolean;
   public style: Style;
 
   public position: Vector2;
@@ -20,11 +20,27 @@ export class Ball {
     this.position = position;
     this.radius = radius;
     this.style = style;
-    this.player = false;
     this.velocity = new Vector2(0, 0);
     this.acceleration = new Vector2(0, 0);
   }
 
+  /**
+   * Update acceleration, velocity and position of the ball in the physics world
+   */
+  update(deltaTime: number) {
+    // Normalize the acceleration vector to limit diagonal movements from moving faster than horizontal and vertical movement
+    this.acceleration = this.acceleration.unit().scale(acceleration);
+    // Velocity is moved by acceleration as acceleration is velocity over time
+    this.velocity = this.velocity.add(this.acceleration.scale(deltaTime));
+    // We add a friction to make the ball stop, and not move in constant speed when stop being pressed
+    this.velocity = this.velocity.scale(1 - friction);
+    this.position = this.position.add(this.velocity.scale(deltaTime));
+  }
+
+  /**
+   * Draw the ball on the canvas
+   * @param ctx The rendering context of the canvas
+   */
   draw(ctx: CanvasRenderingContext2D) {
     ctx.beginPath();
     ctx.arc(this.position.x, this.position.y, this.radius, 0, 2 * Math.PI);
@@ -36,8 +52,8 @@ export class Ball {
   }
 
   drawVectors(ctx: CanvasRenderingContext2D) {
-    this.acceleration.normalize().draw(ctx, this.minimapPos, 50, 'red');
-    this.velocity.normalize().draw(ctx, this.minimapPos, 50, 'blue');
+    this.acceleration.unit().draw(ctx, this.minimapPos, 50, 'red');
+    this.velocity.unit().draw(ctx, this.minimapPos, 50, 'blue');
     // Draw a mini-map to draw our vectors around it to represent movement (at the bottom right)
     ctx.beginPath();
     ctx.arc(this.minimapPos.x, this.minimapPos.y, 50, 0, Math.PI * 2);
