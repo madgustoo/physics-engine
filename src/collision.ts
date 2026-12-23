@@ -1,4 +1,5 @@
 import { Ball } from './ball.ts';
+import { elasticity } from './constants.ts';
 
 export const isColliding = (ball1: Ball, ball2: Ball) => {
   return (
@@ -21,9 +22,13 @@ export const resolveCollision = (ball1: Ball, ball2: Ball) => {
   // The collision normal, the x-axis of the two balls
   const normal = direction.unit();
   const relativeVelocity = ball1.velocity.sub(ball2.velocity);
-  const separatingVelocity = -1 * relativeVelocity.dot(normal);
-  // Separating velocity (vector) points in the same direction as the collision normal
-  const separatingVelocityVector = normal.scale(separatingVelocity);
+
+  // Separating velocity is the scalar projection of the relative velocity onto the collision normal
+  // It points in the same direction as the collision normal
+  const separatingVelocity = relativeVelocity.dot(normal);
+  const newSeparatingVelocity = -1 * separatingVelocity * elasticity;
+  const separatingVelocityVector = normal.scale(newSeparatingVelocity);
+
   ball1.velocity = ball1.velocity.add(separatingVelocityVector);
   ball2.velocity = ball2.velocity.add(separatingVelocityVector.scale(-1));
 };

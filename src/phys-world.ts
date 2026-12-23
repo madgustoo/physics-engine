@@ -20,16 +20,20 @@ export class PhysWorld {
 
   /**
    * Advances the entire physics simulation by one time step.
-   * @param deltaTime is the time elapsed between two simulation updates (in s)
+   * @param dt is the time elapsed between two simulation updates (in s)
    */
-  step(deltaTime: number) {
+  step(dt: number) {
     // Update all objects
     for (const ball of this.balls) {
-      ball.update(deltaTime);
+      ball.update(dt);
     }
     this.handleCollision();
   }
 
+  /**
+   * Draw the bodies in the physics engine
+   * @param ctx The canvas render context
+   */
   draw(ctx: CanvasRenderingContext2D) {
     // ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     for (const ball of this.balls) {

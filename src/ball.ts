@@ -11,15 +11,19 @@ export class Ball {
   public style: Style;
 
   public position: Vector2;
-  private _velocity: Vector2;
   public acceleration: Vector2;
+
+  private _velocity: Vector2;
+  private _mass: number;
+  private _inverseMass: number;
 
   private minimapPos = new Vector2(1150, 600);
 
-  constructor(position: Vector2, radius: number, style?: Style) {
+  constructor(position: Vector2, radius: number, mass: number, style?: Style) {
     this.position = position;
     this.radius = radius;
     this.style = style;
+    this.mass = mass;
     this.velocity = new Vector2(0, 0);
     this.acceleration = new Vector2(0, 0);
   }
@@ -27,14 +31,14 @@ export class Ball {
   /**
    * Update acceleration, velocity and position of the ball in the physics world
    */
-  update(deltaTime: number) {
+  update(dt: number) {
     // Normalize the acceleration vector to limit diagonal movements from moving faster than horizontal and vertical movement
     this.acceleration = this.acceleration.unit().scale(acceleration);
     // Velocity is moved by acceleration as acceleration is velocity over time
-    this.velocity = this.velocity.add(this.acceleration.scale(deltaTime));
+    this.velocity = this.velocity.add(this.acceleration.scale(dt));
     // We add a friction to make the ball stop, and not move in constant speed when stop being pressed
     this.velocity = this.velocity.scale(1 - friction);
-    this.position = this.position.add(this.velocity.scale(deltaTime));
+    this.position = this.position.add(this.velocity.scale(dt));
   }
 
   /**
@@ -51,6 +55,10 @@ export class Ball {
     ctx.fill();
   }
 
+  /**
+   * Draw the ball's vectors on the minimap (bottom right)
+   * @param ctx The canvas render context
+   */
   drawVectors(ctx: CanvasRenderingContext2D) {
     this.acceleration.unit().draw(ctx, this.minimapPos, 50, 'red');
     this.velocity.unit().draw(ctx, this.minimapPos, 50, 'blue');
@@ -71,7 +79,20 @@ export class Ball {
     this._velocity = velocity;
   }
 
+  set mass(mass: number) {
+    this._mass = mass;
+    this._inverseMass = mass === 0 ? 0 : 1 / mass;
+  }
+
   get velocity() {
     return this._velocity;
+  }
+
+  get mass() {
+    return this._mass;
+  }
+
+  get inverseMass() {
+    return this._inverseMass;
   }
 }
